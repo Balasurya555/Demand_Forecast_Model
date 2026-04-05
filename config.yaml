@@ -1,0 +1,89 @@
+# =============================================================================
+# Demand Forecasting System — Master Configuration
+# =============================================================================
+
+paths:
+  raw_data: "data/raw"
+  processed_data: "data/processed"
+  models_dir: "models"
+  metrics_dir: "evaluation"
+  logs_dir: "logs"
+  predictions_log: "logs/predictions_log.csv"
+
+data:
+  train_csv: "train.csv"
+  test_csv: "test.csv"
+  stores_csv: "stores.csv"
+  oil_csv: "oil.csv"
+  holidays_csv: "holidays_events.csv"
+
+features:
+  lags: [7, 14, 21, 28, 35, 42, 56]
+  rolling_windows: [7, 14, 28]
+  rolling_stats: ["mean", "std", "min", "max", "median"]
+  ewm_alphas: [0.2, 0.5]
+  target_col: "sales"
+
+models:
+  lgbm:
+    n_estimators: 1000
+    learning_rate: 0.05
+    max_depth: 7
+    num_leaves: 63
+    subsample: 0.8
+    colsample_bytree: 0.8
+    reg_alpha: 0.1
+    reg_lambda: 0.1
+    random_state: 42
+    early_stopping_rounds: 50
+    cv_splits: 5
+    verbose: -1
+
+  prophet:
+    growth: "linear"
+    yearly_seasonality: true
+    weekly_seasonality: true
+    daily_seasonality: false
+    changepoint_prior_scale: 0.05
+    seasonality_prior_scale: 10.0
+    n_jobs: -1
+
+  lstm:
+    seq_len: 28
+    hidden_size: 128
+    num_layers: 2
+    dropout: 0.2
+    learning_rate: 0.001
+    epochs: 100
+    batch_size: 128
+    patience: 10
+    min_delta: 0.001
+
+  ensemble:
+    method: "ridge"
+    ridge_alpha: 1.0
+
+training:
+  val_days: 28
+  default_models: ["lgbm"]
+
+api:
+  host: "0.0.0.0"
+  port: 8000
+  workers: 2
+  default_model: "lgbm"
+
+dashboard:
+  port: 8501
+
+monitoring:
+  wape_threshold: 0.30
+  drift_p_value: 0.05
+  drift_window_size: 14
+  reference_window_size: 28
+  anomaly_zscore: 2.0
+
+mlflow:
+  tracking_uri: "sqlite:///mlflow.db"
+  experiment_name: "demand_forecasting"
+  artifact_location: "mlruns"
